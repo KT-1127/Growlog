@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Growlog 生物育成WEBアプリ | KT-Tech-Lab</title>
+<link rel="icon" href="growlog-images/favicon.png" type="image/png">
+<style>
+  :root {
+    --paper: #F3F5FB;
+    --card:  #FFFFFF;
+    --ink:   #16213D;
+    --soft:  #5A6485;
+    --line:  #DEE4F2;
+    --brand:      #4F46E5;
+    --brand-deep: #3730A3;
+    --brand-tint: #EEF2FF;
+    --green:      #10B981;
+    --green-tint: #D1FAE5;
+    --orange:     #F59E0B;
+    --orange-tint:#FEF3C7;
+    --red:        #EF4444;
+    --red-tint:   #FEE2E2;
+    --violet:     #7C3AED;
+    --violet-tint:#EDE9FE;
+    --sky:        #0EA5E9;
+    --sky-tint:   #E0F2FE;
+    --font:   "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    --shadow: 0 2px 8px rgba(22,33,61,.07), 0 16px 40px rgba(22,33,61,.10);
+    --radius: 20px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto 60px;
+    padding: 0 16px;
+  }
+
+  .section-label {
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--soft);
+    text-transform: uppercase;
+    margin: 48px 0 18px 4px;
+  }
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .section-desc {
+    font-size: .88rem;
+    color: var(--soft);
+    margin-bottom: 22px;
+    line-height: 1.7;
+  }
+
+  /* ── 機能ブロック ── */
+  .feature-block {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--line);
+    overflow: hidden;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .feature-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent, var(--brand));
+  }
+  .feature-block-head {
+    padding: 28px 28px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .fb-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .fb-meta { flex: 1; }
+  .fb-number {
+    font-size: .72rem; font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--accent, var(--brand));
+    margin-bottom: 3px;
+  }
+  .fb-title {
+    font-size: 1.18rem; font-weight: 900;
+    letter-spacing: -.02em; line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .fb-tag {
+    display: inline-block;
+    font-size: .7rem; font-weight: 700;
+    padding: 2px 10px; border-radius: 999px;
+  }
+  .fb-img {
+    margin: 20px 28px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    line-height: 0;
+  }
+  .fb-img img { width: 100%; display: block; }
+  .fb-desc {
+    padding: 18px 28px 0;
+    font-size: .88rem; color: var(--soft); line-height: 1.85;
+  }
+  .fb-points {
+    margin: 16px 28px 0;
+    display: flex; flex-direction: column; gap: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden;
+  }
+  .fb-point {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: .855rem; line-height: 1.65;
+  }
+  .fb-point:last-child { border-bottom: none; }
+  .fb-point .pt-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .fb-point .pt-body { flex: 1; }
+  .fb-point .pt-body strong {
+    display: block; font-size: .87rem; font-weight: 800;
+    color: var(--ink); margin-bottom: 1px;
+  }
+  .fb-point .pt-body span { color: var(--soft); }
+  .feature-block-foot { padding: 20px 28px 28px; }
+
+  /* ── アプリ起動バナー ── */
+  .launch-box {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 0;
+  }
+  .launch-banner {
+    background: linear-gradient(135deg, #10B981, #0EA5E9, #4F46E5);
+    color: #fff;
+    padding: 32px 36px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    flex-wrap: wrap;
+  }
+  .launch-banner .left { display: flex; flex-direction: column; gap: 10px; }
+  .launch-banner .badge-live {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.22); color: #fff;
+    font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+    width: fit-content;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #4ade80;
+    animation: livepulse 1.6s infinite;
+  }
+  @keyframes livepulse {
+    0%   { box-shadow: 0 0 0 0 rgba(74,222,128,.6); }
+    70%  { box-shadow: 0 0 0 7px rgba(74,222,128,0); }
+    100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+  }
+  .launch-banner h3 { font-size: 1.3rem; font-weight: 800; }
+  .launch-banner p  { font-size: .85rem; opacity: .88; max-width: 44ch; line-height: 1.7; }
+  .btn-launch {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; color: #059669;
+    font-weight: 800; font-size: .92rem;
+    padding: 14px 30px; border-radius: 12px;
+    text-decoration: none; transition: all .2s; flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(0,0,0,.18);
+  }
+  .btn-launch:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,.24); }
+  .launch-feats {
+    padding: 18px 24px;
+    display: flex; gap: 14px; flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+  }
+  .launch-feat-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--green-tint); color: #065F46;
+    font-size: .75rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+  }
+
+  /* ── スペック表 ── */
+  .spec-table { width: 100%; border-collapse: collapse; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .spec-table thead th {
+    background: var(--green-tint); color: #065F46;
+    font-size: .8rem; font-weight: 700; padding: 12px 16px;
+    text-align: left; border-bottom: 1px solid var(--line);
+  }
+  .spec-table tbody tr { border-bottom: 1px solid var(--line); background: var(--card); }
+  .spec-table tbody tr:last-child { border-bottom: none; }
+  .spec-table tbody td { padding: 12px 16px; font-size: .86rem; }
+  .spec-table tbody td:first-child { font-weight: 700; color: var(--soft); width: 150px; background: var(--paper); }
+
+  /* ── ナビバー ── */
+  .nav-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(243,245,251,.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 0 20px;
+  }
+  .nav-bar .inner {
+    max-width: 860px; margin: 0 0 0 24px;
+    display: flex; align-items: center; height: 54px; gap: 10px;
+  }
+  .nav-logo {
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; gap: 7px;
+    text-decoration: none; color: var(--ink);
+  }
+
+  /* ── 規約セクション ── */
+  .notice-section {
+    background: var(--green-tint);
+    padding: 52px 20px;
+    margin-top: 60px;
+  }
+  .notice-section .inner { max-width: 860px; margin: 0 auto; }
+  .notice-dl { display: flex; flex-direction: column; gap: 14px; font-size: .88rem; line-height: 1.75; }
+  .notice-row { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: baseline; }
+  .notice-dt { font-weight: 800; color: #065F46; white-space: nowrap; }
+  .notice-dd { color: var(--soft); }
+
+  footer {
+    text-align: center;
+    padding: 32px 16px 52px;
+    font-size: .8rem;
+    color: var(--soft);
+    border-top: 1px solid var(--line);
+  }
+  footer a { color: var(--soft); text-decoration: underline; }
+  footer a:hover { color: var(--green); }
+
+  @keyframes cardIn { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+  .card { animation: cardIn .4s cubic-bezier(.2,.7,.2,1) both; }
+  @media(prefers-reduced-motion:reduce){ *, .card { animation:none!important; transition:none!important; } }
+  @media(max-width:600px) {
+    .launch-banner { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ナビバー -->
+<div class="nav-bar">
+  <div class="inner">
+    <span class="nav-logo">
+      🌱 Growlog
+    </span>
+  </div>
+</div>
+
+<!-- ── TOP画像 ── -->
+<header>
+  <div style="padding:28px 28px 0; text-align:center;">
+    <img src="growlog-images/top.png" style="width:100%;max-width:1100px;display:block;margin:0 auto;" alt="Growlog 生物育成WEBアプリ">
+  </div>
+</header>
+
+<!-- ── アプリ起動バナー ── -->
+<div style="background:var(--paper);padding:32px 0 0;">
+  <div style="width:90%;max-width:1000px;margin:0 auto;">
+    <div class="launch-box">
+      <div class="launch-banner">
+        <div class="left">
+          <span class="badge-live"><span class="live-dot"></span>本物のアプリ</span>
+          <h3>Growlog で育成記録を確認する</h3>
+          <p>リアルタイムの温度・照度・水分データ、天気予報、遠隔カメラ——育成環境のすべてがブラウザで確認できます。</p>
+        </div>
+        <a href="growlog-demo.html" class="btn-launch" target="_blank" rel="noopener">▶ 体験デモを開く</a>
+      </div>
+      <div class="launch-feats">
+        <span class="launch-feat-pill">🌡️ 温度センサ</span>
+        <span class="launch-feat-pill">💡 照度センサ</span>
+        <span class="launch-feat-pill">💧 水分センサ</span>
+        <span class="launch-feat-pill">☁️ 天気予報</span>
+        <span class="launch-feat-pill">📷 遠隔カメラ</span>
+        <span class="launch-feat-pill">📊 グラフ表示</span>
+        <span class="launch-feat-pill">📝 観察記録</span>
+        <span class="launch-feat-pill">GAS + Spreadsheet</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ── 紹介動画 ── -->
+  <p class="section-label" style="margin-top:40px;">MOVIE</p>
+  <p class="section-title">紹介動画</p>
+  <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:40px;">
+    <iframe
+      src="https://www.youtube.com/embed/kLB-LATidwM"
+      title="Growlog 紹介動画"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen
+      style="position:absolute;top:0;left:0;width:100%;height:100%;">
+    </iframe>
+  </div>
+
+  <!-- ── 概要セクション ── -->
+  <p class="section-label">OVERVIEW</p>
+  <p class="section-title">地域課題×ICTで、生物育成を科学する</p>
+  <p class="section-desc">飯綱町では農業従事者の高齢化・減少が深刻な地域課題となっています。Growlog は、生徒が植物を育てながら温度・照度・水分などの環境データをリアルタイムで収集・可視化し、「なぜ育つのか・育たないのか」を科学的に探究するためのWEBアプリです。micro:bit センサ・Google Spreadsheet・GAS WEBアプリを組み合わせたシステムで、学校の教室から農業のデータ活用を体験できます。</p>
+
+  <!-- 4つの教育効果カード -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:36px;">
+    <div style="background:var(--card);border-radius:14px;border:1.5px solid var(--line);padding:20px 18px;box-shadow:var(--shadow);text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">🔍</div>
+      <div style="font-weight:800;font-size:.92rem;margin-bottom:4px;">問題発見</div>
+      <div style="font-size:.8rem;color:var(--soft);line-height:1.6;">地域の農業課題をデータで捉え、「何が問題か」を自分ごととして考える。</div>
+    </div>
+    <div style="background:var(--card);border-radius:14px;border:1.5px solid var(--line);padding:20px 18px;box-shadow:var(--shadow);text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">💡</div>
+      <div style="font-weight:800;font-size:.92rem;margin-bottom:4px;">創造的課題解決</div>
+      <div style="font-size:.8rem;color:var(--soft);line-height:1.6;">センサとWEBアプリを組み合わせて、ICTで解決策を設計・実装する。</div>
+    </div>
+    <div style="background:var(--card);border-radius:14px;border:1.5px solid var(--line);padding:20px 18px;box-shadow:var(--shadow);text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">🤝</div>
+      <div style="font-weight:800;font-size:.92rem;margin-bottom:4px;">協働学習</div>
+      <div style="font-size:.8rem;color:var(--soft);line-height:1.6;">複数の栽培方法を比較し、グループでデータを共有しながら考察する。</div>
+    </div>
+    <div style="background:var(--card);border-radius:14px;border:1.5px solid var(--line);padding:20px 18px;box-shadow:var(--shadow);text-align:center;">
+      <div style="font-size:2rem;margin-bottom:8px;">📅</div>
+      <div style="font-weight:800;font-size:.92rem;margin-bottom:4px;">計画性・予測</div>
+      <div style="font-size:.8rem;color:var(--soft);line-height:1.6;">天気予報や過去データをもとに、育成計画を立てる力を育む。</div>
+    </div>
+  </div>
+
+  <table class="spec-table" style="margin-bottom:40px;">
+    <thead>
+      <tr><th>項目</th><th>内容</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>バックエンド</td><td>Google Apps Script（GAS）WEBアプリ</td></tr>
+      <tr><td>データ管理</td><td>Google スプレッドシート（生徒シート・出力情報シート・天気シート）</td></tr>
+      <tr><td>センサ</td><td>micro:bit（温度センサ内蔵・BH1750照度センサ・水分センサ）</td></tr>
+      <tr><td>データ送信</td><td>Python（pyserial + gspread）シリアル→スプレッドシート自動書き込み</td></tr>
+      <tr><td>観察記録</td><td>Google フォームから Spreadsheet に自動反映</td></tr>
+      <tr><td>動作環境</td><td>Chrome / Safari / Edge（スマートフォン対応）</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ── 機能一覧 ── -->
+  <p class="section-label">FEATURES</p>
+  <p class="section-title">育成環境を丸ごと可視化する、6つの機能</p>
+  <p class="section-desc">センサによる自動計測から遠隔カメラ・天気予報・観察記録まで、育成に必要な情報をワンストップで確認できます。</p>
+
+  <!-- FEATURE 01: Google Form観察記録 -->
+  <div class="feature-block" style="--accent:var(--green)">
+    <div class="feature-block-head">
+      <div class="fb-icon" style="background:var(--green-tint);color:var(--green);font-size:18px;font-weight:900;">01</div>
+      <div class="fb-meta">
+        <div class="fb-number">FEATURE 01</div>
+        <div class="fb-title">Google フォームで観察記録</div>
+        <span class="fb-tag" style="background:var(--green-tint);color:var(--green)">記録 · フォーム連携</span>
+      </div>
+    </div>
+    <div style="margin:20px 28px 0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--paper);line-height:0;max-width:300px;">
+      <img src="growlog-images/feature-form.png" alt="Google フォーム観察記録" style="width:100%;display:block;">
+    </div>
+    <div class="fb-desc">
+      生徒は Google フォームに観察内容・管理作業・写真を入力するだけで、スプレッドシートに自動記録されます。専用のアプリをインストールする必要がなく、スマートフォンから手軽に記録できます。
+    </div>
+    <div class="fb-points">
+      <div class="fb-point">
+        <span class="pt-icon">📝</span>
+        <div class="pt-body">
+          <strong>フォームから直接スプレッドシートへ</strong>
+          <span>回答が自動的にデータベース化され、WEBアプリ上でリアルタイムに反映されます。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">📸</span>
+        <div class="pt-body">
+          <strong>写真も記録できる</strong>
+          <span>フォームに写真を添付すると、日付ごとに観察写真が管理されます。</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-block-foot"></div>
+  </div>
+
+  <!-- FEATURE 02: micro:bitセンサ自動計測 -->
+  <div class="feature-block" style="--accent:var(--sky)">
+    <div class="feature-block-head">
+      <div class="fb-icon" style="background:var(--sky-tint);color:var(--sky);font-size:18px;font-weight:900;">02</div>
+      <div class="fb-meta">
+        <div class="fb-number">FEATURE 02</div>
+        <div class="fb-title">micro:bit センサによる自動計測</div>
+        <span class="fb-tag" style="background:var(--sky-tint);color:var(--sky)">センサ · 自動計測</span>
+      </div>
+    </div>
+    <div class="fb-img">
+      <img src="growlog-images/feature-sensor.png" alt="micro:bitセンサ計測">
+    </div>
+    <div class="fb-desc">
+      micro:bit に接続した温度センサ（内蔵）・照度センサ（BH1750）・水分センサが1.5分ごとにデータを取得。Python スクリプトがシリアル通信でデータを受け取り、スプレッドシートに自動書き込みします。
+    </div>
+    <div class="fb-points">
+      <div class="fb-point">
+        <span class="pt-icon">🌡️</span>
+        <div class="pt-body">
+          <strong>温度（micro:bit 内蔵センサ）</strong>
+          <span>植物周辺の気温を1.5分ごとに自動記録します。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">💡</span>
+        <div class="pt-body">
+          <strong>照度（BH1750）</strong>
+          <span>光の当たり具合をルクス単位で計測し、日照量の変化を追跡します。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">💧</span>
+        <div class="pt-body">
+          <strong>水分センサ</strong>
+          <span>土壌の水分量を計測し、水やりのタイミング判断に活用できます。</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-block-foot"></div>
+  </div>
+
+  <!-- FEATURE 03: リアルタイムグラフ -->
+  <div class="feature-block" style="--accent:var(--brand)">
+    <div class="feature-block-head">
+      <div class="fb-icon" style="background:var(--brand-tint);color:var(--brand);font-size:18px;font-weight:900;">03</div>
+      <div class="fb-meta">
+        <div class="fb-number">FEATURE 03</div>
+        <div class="fb-title">温度・照度のリアルタイムグラフ表示</div>
+        <span class="fb-tag" style="background:var(--brand-tint);color:var(--brand)">グラフ · 可視化</span>
+      </div>
+    </div>
+    <div class="fb-img">
+      <img src="growlog-images/feature-graph.png" alt="リアルタイムグラフ">
+    </div>
+    <div class="fb-desc">
+      スプレッドシートに蓄積されたセンサデータをWEBアプリ上でグラフ化します。当日のリアルタイムデータと過去の履歴データを日付で切り替えて確認でき、育成環境の変化を視覚的に把握できます。
+    </div>
+    <div class="fb-points">
+      <div class="fb-point">
+        <span class="pt-icon">📈</span>
+        <div class="pt-body">
+          <strong>当日のリアルタイムデータ</strong>
+          <span>今日の温度・照度の時間推移グラフをリアルタイムで表示します。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">🗓️</span>
+        <div class="pt-body">
+          <strong>過去データの日付切り替え</strong>
+          <span>カレンダーから日付を選択し、過去の計測データを確認できます。</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-block-foot"></div>
+  </div>
+
+  <!-- FEATURE 04: 天気予報 -->
+  <div class="feature-block" style="--accent:var(--orange)">
+    <div class="feature-block-head">
+      <div class="fb-icon" style="background:var(--orange-tint);color:var(--orange);font-size:18px;font-weight:900;">04</div>
+      <div class="fb-meta">
+        <div class="fb-number">FEATURE 04</div>
+        <div class="fb-title">5日間の天気予報表示</div>
+        <span class="fb-tag" style="background:var(--orange-tint);color:var(--orange)">天気 · 育成計画</span>
+      </div>
+    </div>
+    <div class="fb-img">
+      <img src="growlog-images/feature-weather.png" alt="天気予報">
+    </div>
+    <div class="fb-desc">
+      気象APIから取得した飯綱町の天気予報データを、GASのタイマートリガー（午前6〜7時）で自動更新してスプレッドシートに保存。WEBアプリ上で今日の天気と5日間の予報を確認できます。
+    </div>
+    <div class="fb-points">
+      <div class="fb-point">
+        <span class="pt-icon">☁️</span>
+        <div class="pt-body">
+          <strong>毎朝自動更新</strong>
+          <span>GASタイマーが毎日午前6〜7時に天気データを取得・更新します。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">🌡️</span>
+        <div class="pt-body">
+          <strong>最高・最低気温と降水量も表示</strong>
+          <span>当日・翌日以降の最高/最低気温と降水量を確認して水やり計画に役立てられます。</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-block-foot"></div>
+  </div>
+
+  <!-- FEATURE 05: 遠隔カメラ -->
+  <div class="feature-block" style="--accent:var(--violet)">
+    <div class="feature-block-head">
+      <div class="fb-icon" style="background:var(--violet-tint);color:var(--violet);font-size:18px;font-weight:900;">05</div>
+      <div class="fb-meta">
+        <div class="fb-number">FEATURE 05</div>
+        <div class="fb-title">Google Meet による遠隔カメラ</div>
+        <span class="fb-tag" style="background:var(--violet-tint);color:var(--violet)">カメラ · リモート</span>
+      </div>
+    </div>
+    <div class="fb-desc">
+      栽培場所に設置した端末の Google Meet ミーティングに参加することで、教室や家からでもリアルタイムで植物の様子を映像で確認できます。URLはスプレッドシートの初期設定シートに登録します。
+    </div>
+    <div class="fb-points">
+      <div class="fb-point">
+        <span class="pt-icon">📷</span>
+        <div class="pt-body">
+          <strong>栽培方法ごとにカメラURL設定可能</strong>
+          <span>複数の栽培方法に対応し、それぞれ別のカメラURLを設定できます。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">🌿</span>
+        <div class="pt-body">
+          <strong>放課後や休日でも育成確認</strong>
+          <span>学校にいなくても植物の状態をリモートで観察できます。</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-block-foot"></div>
+  </div>
+
+  <!-- FEATURE 06: 観察記録比較 -->
+  <div class="feature-block" style="--accent:var(--red)">
+    <div class="feature-block-head">
+      <div class="fb-icon" style="background:var(--red-tint);color:var(--red);font-size:18px;font-weight:900;">06</div>
+      <div class="fb-meta">
+        <div class="fb-number">FEATURE 06</div>
+        <div class="fb-title">最大3条件の栽培方法を比較</div>
+        <span class="fb-tag" style="background:var(--red-tint);color:var(--red)">比較 · 探究</span>
+      </div>
+    </div>
+    <div class="fb-img">
+      <img src="growlog-images/feature-compare.png" alt="栽培比較">
+    </div>
+    <div class="fb-desc">
+      「水やり多め」「水やり少なめ」「日光ありなし」など、最大3つの栽培条件を並べてグラフ・観察記録・写真を比較できます。条件の違いによる生育の差を科学的に分析する探究活動に活用できます。
+    </div>
+    <div class="fb-points">
+      <div class="fb-point">
+        <span class="pt-icon">📊</span>
+        <div class="pt-body">
+          <strong>温度・照度グラフを並列比較</strong>
+          <span>同じ期間のデータを複数条件で重ねて見ることで、環境差の影響を視覚化します。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">🔬</span>
+        <div class="pt-body">
+          <strong>観察記録・写真も条件別に表示</strong>
+          <span>テキスト記録と写真を栽培条件ごとに整理して確認できます。</span>
+        </div>
+      </div>
+      <div class="fb-point">
+        <span class="pt-icon">⚠️</span>
+        <div class="pt-body">
+          <strong>水位警告通知</strong>
+          <span>センサが水分不足を検知すると、アプリ上に警告を表示します。</span>
+        </div>
+      </div>
+    </div>
+    <div class="feature-block-foot"></div>
+  </div>
+
+  <!-- ── セットアップ ── -->
+  <p class="section-label">SETUP</p>
+  <p class="section-title">セットアップ方法</p>
+  <p class="section-desc">このシステムのセットアップには、Python環境の構築・Google Cloud Platformのサービスアカウント作成・スプレッドシートの準備・GAS WEBアプリのデプロイなど、複数の手順が必要です。</p>
+
+  <div style="background:var(--green-tint);border-radius:14px;padding:24px 28px;margin-bottom:32px;border-left:4px solid var(--green);">
+    <p style="font-size:.95rem;font-weight:800;color:#065F46;margin-bottom:8px;">📄 セットアップマニュアル（PDF）をご参照ください</p>
+    <p style="font-size:.88rem;color:var(--soft);margin-bottom:18px;line-height:1.8;">詳細なセットアップ手順・構成図・スプレッドシートのテンプレートについては、添付のPDFマニュアルにまとめています。Python のインストールから GAS デプロイまで、スクリーンショット付きで説明しています。</p>
+    <a href="概要・セットアップマニュアル.pdf" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:11px 22px;background:var(--green);color:#fff;border-radius:10px;text-decoration:none;font-size:.88rem;font-weight:700;box-shadow:0 2px 8px rgba(16,185,129,.25);">
+      📄 セットアップマニュアルを開く（PDF）
+    </a>
+  </div>
+
+  <!-- セットアップ概要 -->
+  <div style="background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1.5px solid var(--line);padding:28px;margin-bottom:32px;">
+    <div style="font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--soft);margin-bottom:12px;">SETUP OVERVIEW</div>
+    <div style="font-size:1.05rem;font-weight:900;margin-bottom:20px;">セットアップの大まかな流れ</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);">
+        <div style="width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;background:var(--green);">1</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:2px;">Python環境の構築</div>
+          <div style="font-size:.82rem;color:var(--soft);line-height:1.65;">Python・VS Code・pyserial・gspread・oauth2client をインストール</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);">
+        <div style="width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;background:var(--sky);">2</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:2px;">Google Cloud Platform の設定</div>
+          <div style="font-size:.82rem;color:var(--soft);line-height:1.65;">Sheets API 有効化・サービスアカウント作成・JSONキーの取得</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);">
+        <div style="width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;background:var(--orange);">3</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:2px;">スプレッドシートの準備</div>
+          <div style="font-size:.82rem;color:var(--soft);line-height:1.65;">テンプレートをコピーし、初期設定シートに学級・栽培方法・カメラURLを入力</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);">
+        <div style="width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;background:var(--violet);">4</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:2px;">GAS の設定とデプロイ</div>
+          <div style="font-size:.82rem;color:var(--soft);line-height:1.65;">Apps Script に SPREADSHEET_ID を設定し、WEBアプリとしてデプロイ。タイマートリガーを設定。</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:flex-start;padding:14px 0;">
+        <div style="width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;color:#fff;flex-shrink:0;background:var(--red);">5</div>
+        <div style="flex:1;">
+          <div style="font-weight:800;font-size:.9rem;margin-bottom:2px;">micro:bit・Python スクリプトの起動</div>
+          <div style="font-size:.82rem;color:var(--soft);line-height:1.65;">micro:bit をPCに接続し、Python スクリプトを起動してデータ送信を開始</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;padding:10px 14px;background:var(--paper);border-radius:8px;font-size:.8rem;color:var(--soft);">
+      各ステップの詳細（スクリーンショット付き）はPDFマニュアルをご参照ください。
+    </div>
+  </div>
+
+</main>
+
+<!-- ── 規約 ── -->
+<section class="notice-section">
+  <div class="inner">
+    <p class="section-label">Notice</p>
+    <p class="section-title" style="margin-bottom:24px;">ご利用にあたって</p>
+    <dl class="notice-dl">
+      <div class="notice-row">
+        <dt class="notice-dt">🌱 対象について</dt>
+        <dd class="notice-dd">本アプリは飯綱中学校の授業・探究活動での使用を目的に開発されています。外部からのアクセスはパスワード認証が必要です。</dd>
+      </div>
+      <div class="notice-row">
+        <dt class="notice-dt">📡 データについて</dt>
+        <dd class="notice-dd">センサ計測データ・観察記録・写真はGoogle スプレッドシートに保存されます。個人情報の取り扱いは学校の情報セキュリティポリシーに従ってください。</dd>
+      </div>
+      <div class="notice-row">
+        <dt class="notice-dt">🔧 利用条件</dt>
+        <dd class="notice-dd">セットアップにはGoogle アカウント・GCPプロジェクト・micro:bit が必要です。詳細はPDFマニュアルを参照してください。</dd>
+      </div>
+      <div class="notice-row">
+        <dt class="notice-dt">©️ 著作権</dt>
+        <dd class="notice-dd">&copy; TAKANO tools | Growlog 生物育成WEBアプリ</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  &copy; TAKANO tools &nbsp;|&nbsp; Growlog 生物育成WEBアプリ
+</footer>
+
+</body>
+</html>
